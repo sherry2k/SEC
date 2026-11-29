@@ -6,7 +6,7 @@ import { Trash2, Loader2, Check } from "lucide-react";
 
 export default function DeleteAccountProjectButton({
   accountProjectId,
-  redirectTo = "/accounts/account-projects",
+  redirectTo = "/accounts/clients?view=all",
 }: {
   accountProjectId: string;
   // Where to send the user after a successful delete — defaults to the

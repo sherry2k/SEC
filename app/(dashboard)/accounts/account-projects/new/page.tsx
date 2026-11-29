@@ -22,11 +22,11 @@ export default async function NewAccountProjectPage({ searchParams }: { searchPa
   return (
     <div>
       <Link
-        href={preselected ? `/accounts/clients/${preselected.id}` : "/accounts/account-projects"}
+        href={preselected ? `/accounts/clients/${preselected.id}` : "/accounts/clients?view=all"}
         className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-[var(--sec-blue)] hover:underline"
       >
         <ArrowLeft size={14} />
-        {preselected ? `Back to ${preselected.name}` : "Back to Account Projects"}
+        {preselected ? `Back to ${preselected.name}` : "Back to Clients & Projects"}
       </Link>
       <h1 className="text-2xl font-bold text-[var(--sec-ink)]">New account project</h1>
       <p className="mt-1 text-sm text-[var(--sec-muted)]">Once created, you can issue quotations, invoices and receipts under it.</p>

@@ -47,9 +47,9 @@ export default async function AccountProjectDetailPage({ params }: { params: Pro
 
   return (
     <div>
-      <Link href="/accounts/account-projects" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-[var(--sec-blue)] hover:underline">
+      <Link href="/accounts/clients?view=all" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-[var(--sec-blue)] hover:underline">
         <ArrowLeft size={14} />
-        Back to Account Projects
+        Back to Clients &amp; Projects
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
