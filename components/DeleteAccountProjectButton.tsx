@@ -4,7 +4,16 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2, Loader2, Check } from "lucide-react";
 
-export default function DeleteAccountProjectButton({ accountProjectId }: { accountProjectId: string }) {
+export default function DeleteAccountProjectButton({
+  accountProjectId,
+  redirectTo = "/accounts/account-projects",
+}: {
+  accountProjectId: string;
+  // Where to send the user after a successful delete — defaults to the
+  // Account Projects list, but the merged Client page passes its own URL
+  // so deleting a project from there doesn't bounce the user away from it.
+  redirectTo?: string;
+}) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -21,7 +30,7 @@ export default function DeleteAccountProjectButton({ accountProjectId }: { accou
         setDeleting(false);
         return;
       }
-      router.push("/accounts/account-projects");
+      router.push(redirectTo);
       router.refresh();
     } catch {
       setError("Couldn't reach the server.");
