@@ -155,6 +155,17 @@ export default function QuotationCategoryPrintBody({ quotation }: { quotation: P
         ))}
       </ul>
 
+      {quotation.notes && (
+        <>
+          <h2 className="mt-8 break-inside-avoid break-after-avoid text-base font-bold text-[var(--sec-blue)]">Notes</h2>
+          {linesOf(quotation.notes).map((line, i) => (
+            <p key={i} className={`text-sm text-[var(--sec-ink)] ${i === 0 ? "mt-2" : "mt-1"}`}>
+              {line}
+            </p>
+          ))}
+        </>
+      )}
+
       {quotation.optionalServices.length > 0 && (
         <>
           <h2 className="mt-8 break-inside-avoid break-after-avoid text-base font-bold text-[var(--sec-blue)]">4 Optional Additional Services If Required</h2>

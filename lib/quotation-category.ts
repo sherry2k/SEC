@@ -18,6 +18,7 @@ export type QuotationCategoryTemplate = {
   optionalServiceItems: TemplateFeeItem[];
   commercialTermsText: string;
   acceptanceNote: string;
+  notesText: string;
 };
 
 function mapRow(row: typeof quotationCategoryTemplates.$inferSelect): QuotationCategoryTemplate {
@@ -33,6 +34,7 @@ function mapRow(row: typeof quotationCategoryTemplates.$inferSelect): QuotationC
     optionalServiceItems: Array.isArray(row.optionalServiceItems) ? (row.optionalServiceItems as TemplateFeeItem[]) : [],
     commercialTermsText: row.commercialTermsText ?? "",
     acceptanceNote: row.acceptanceNote ?? "",
+    notesText: row.notesText ?? "",
   };
 }
 

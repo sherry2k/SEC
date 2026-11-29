@@ -149,6 +149,7 @@ export function categoryQuotationValues(template: {
   optionalServiceItems: { name: string; defaultPrice: number; note: string }[];
   commercialTermsText: string;
   acceptanceNote: string;
+  notesText: string;
 }): QuotationFormValues {
   const toFeeItems = (items: { name: string; defaultPrice: number; note: string }[]): FeeItemDraft[] =>
     items.map((i) => ({ key: `fee-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`, name: i.name, price: String(i.defaultPrice), note: i.note }));
@@ -166,7 +167,7 @@ export function categoryQuotationValues(template: {
     intro: template.intro,
     paymentTerms: "",
     commercialConditions: template.commercialTermsText,
-    notes: "",
+    notes: template.notesText,
     signatoryName: "Eng. Mohammad Abu Eisa",
     showStamp: false,
     signatoryTitle: "",
@@ -212,6 +213,7 @@ export function mergeCategoryQuotationValues(
     optionalServiceItems: { name: string; defaultPrice: number; note: string }[];
     commercialTermsText: string;
     acceptanceNote: string;
+    notesText: string;
   }[]
 ): QuotationFormValues {
   const label = (category: string) => QUOTATION_CATEGORY_LABELS[category as QuotationCategory] ?? category;
@@ -240,7 +242,10 @@ export function mergeCategoryQuotationValues(
     intro: templates[0].intro,
     paymentTerms: "",
     commercialConditions: templates[0].commercialTermsText,
-    notes: "",
+    notes: templates
+      .map((t, i) => (t.notesText ? section(t.notesText, i, "Notes") : ""))
+      .filter(Boolean)
+      .join("\n\n"),
     signatoryName: "Eng. Mohammad Abu Eisa",
     showStamp: false,
     signatoryTitle: "",

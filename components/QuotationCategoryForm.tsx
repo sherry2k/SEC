@@ -175,6 +175,11 @@ export default function QuotationCategoryForm({
       </div>
 
       <div>
+        <label className={labelClass}>Notes (optional — shown after Exclusions on the printed document)</label>
+        <textarea value={values.notes} onChange={(e) => set("notes", e.target.value)} rows={4} className={inputClass} />
+      </div>
+
+      <div>
         <h2 className="text-base font-bold text-[var(--sec-ink)]">4 &nbsp;Optional Additional Services If Required</h2>
         <p className="mt-1 text-xs text-[var(--sec-muted)]">Adjust prices as needed, or add another optional service if this project needs one.</p>
         <div className="mt-3">

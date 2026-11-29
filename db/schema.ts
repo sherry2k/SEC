@@ -390,6 +390,12 @@ export const quotationCategoryTemplates = pgTable("quotation_category_templates"
   optionalServiceItems: jsonb("optional_service_items").notNull().default([]),
   commercialTermsText: text("commercial_terms_text"),
   acceptanceNote: text("acceptance_note"),
+  // Standing "Notes" content for this category (e.g. the conditional
+  // extra-fee and site-supervision-payment notes on Permit (Addition)) —
+  // printed as its own unnumbered section right after "Exclusions and
+  // Limitations", carried into the quotation's own `notes` column at
+  // creation time same as scopeItemsText/exclusionsText above.
+  notesText: text("notes_text"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
