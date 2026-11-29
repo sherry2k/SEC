@@ -93,6 +93,7 @@ export default async function ClientsListPage({
                   <th className="px-4 py-3 font-medium">TRN</th>
                   <th className="px-4 py-3 font-medium">Contact</th>
                   <th className="px-4 py-3 font-medium">Projects</th>
+                  <th className="px-4 py-3 font-medium">Created</th>
                   <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
@@ -114,6 +115,7 @@ export default async function ClientsListPage({
                           {count} {count === 1 ? "project" : "projects"}
                         </span>
                       </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-[var(--sec-muted)]">{formatDateTime(c.createdAt)}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <Link
