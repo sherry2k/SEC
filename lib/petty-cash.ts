@@ -8,6 +8,12 @@ export { EXPENSE_CATEGORY_SUGGESTIONS, shiftMonthKey };
 
 export const DEPOSIT_SOURCE_SUGGESTIONS = ["Bank Transfer", "Replenishment", "Cash Deposit"];
 
+// Petty Cash's own expense category suggestions — the shared
+// EXPENSE_CATEGORY_SUGGESTIONS list above (Office Ledger's categories) plus
+// "Taxi", which only makes sense for small day-to-day petty cash spending,
+// not the Office Ledger's standing monthly bills.
+export const PETTY_CASH_EXPENSE_CATEGORY_SUGGESTIONS = [...EXPENSE_CATEGORY_SUGGESTIONS, "Taxi"];
+
 // "YYYY-MM-DD", using local date parts (not toISOString, which would shift
 // across a UTC day boundary for someone in UAE) — same helper as
 // lib/office-ledger.ts's toDateValue, duplicated rather than imported since

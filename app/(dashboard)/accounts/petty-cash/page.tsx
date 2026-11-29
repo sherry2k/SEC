@@ -7,7 +7,7 @@ import {
   getPettyCashRangeSummary,
   getPettyCashBalance,
   shiftMonthKey,
-  EXPENSE_CATEGORY_SUGGESTIONS,
+  PETTY_CASH_EXPENSE_CATEGORY_SUGGESTIONS,
   DEPOSIT_SOURCE_SUGGESTIONS,
 } from "@/lib/petty-cash";
 import PettyCashClient from "@/components/PettyCashClient";
@@ -123,7 +123,7 @@ async function SingleMonthView({ monthKey, canEdit }: { monthKey: string; canEdi
         expenseRows={summary.expenseRows}
         expenseByCategory={summary.expenseByCategory}
         canEdit={canEdit}
-        expenseCategorySuggestions={EXPENSE_CATEGORY_SUGGESTIONS}
+        expenseCategorySuggestions={PETTY_CASH_EXPENSE_CATEGORY_SUGGESTIONS}
         depositSourceSuggestions={DEPOSIT_SOURCE_SUGGESTIONS}
       />
     </>
