@@ -52,12 +52,24 @@ export default function AnnouncementStatusBanner({
   // stand. Remembered per browser via localStorage, keyed to this
   // announcement, so a new announcement always shows again.
   const [dismissed, setDismissed] = useState(false);
+  // localStorage can only be read after mount (it isn't available during
+  // the server render that produces the page's first paint), so this
+  // check used to run in a plain useEffect with nothing gating the
+  // banner's render in the meantime. For anyone who'd already dismissed
+  // this announcement, that meant the banner rendered visible for a
+  // moment on every page load before this effect caught up and hid it
+  // again — the "flashes then disappears" glitch. Holding the banner back
+  // entirely until this check has actually run (dismissalChecked) fixes
+  // it: a previously-dismissed announcement never becomes visible at all.
+  const [dismissalChecked, setDismissalChecked] = useState(false);
 
   useEffect(() => {
     try {
       if (localStorage.getItem(`dismissed-announcement-status:${announcementId}`) === "1") setDismissed(true);
     } catch {
       // no-op — banner just stays visible
+    } finally {
+      setDismissalChecked(true);
     }
   }, [announcementId]);
 
@@ -89,7 +101,7 @@ export default function AnnouncementStatusBanner({
     }
   };
 
-  if (dismissed) return null;
+  if (!dismissalChecked || dismissed) return null;
 
   return (
     <div className="relative mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3.5 pr-10 sm:px-5 sm:pr-11">
