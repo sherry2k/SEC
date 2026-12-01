@@ -1,5 +1,4 @@
 import { calcSalarySlipTotals } from "@/lib/salary-slip-calc";
-import { BANK_DETAILS } from "@/lib/company";
 
 export type PrintableSalarySlipItem = { type: "earning" | "deduction"; description: string; amount: number };
 
@@ -95,15 +94,6 @@ export default function SalarySlipPrintBody({ slip }: { slip: PrintableSalarySli
           </ul>
         </div>
       )}
-
-      <div className="mt-6 text-sm">
-        <p className="font-bold underline">Bank Account Details:</p>
-        <p>Account Name: {BANK_DETAILS.accountName}</p>
-        <p>Bank Name: {BANK_DETAILS.bankName}</p>
-        <p>Account Number: {BANK_DETAILS.accountNumber}</p>
-        <p>IBAN: {BANK_DETAILS.iban}</p>
-        <p>Currency: {BANK_DETAILS.currency}</p>
-      </div>
 
       <div className="mt-8 text-sm">
         <p>Best Regards,</p>
