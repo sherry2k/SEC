@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import { eq, desc } from "drizzle-orm";
 import { db } from "@/db";
 import { projects, projectAttachments } from "@/db/schema";
 import { authorizePermissionApi } from "@/lib/auth";
 import { touchProject, logActivity } from "@/lib/activity";
+import { storagePut } from "@/lib/file-storage";
 
 const ALLOWED_EXTENSIONS = ["dwg", "dxf", "pdf", "jpg", "jpeg", "png"];
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB — generous for a drawing set, bounded so one upload can't run away
@@ -37,12 +37,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: "File is larger than the 50MB limit." }, { status: 400 });
   }
 
-  let blob;
+  let stored;
   try {
-    blob = await put(`projects/${projectId}/${Date.now()}-${file.name}`, file, {
-      access: "private",
-      addRandomSuffix: false,
-    });
+    stored = await storagePut(`projects/${projectId}/${Date.now()}-${file.name}`, file);
   } catch (error) {
     // Vercel's current default way of connecting a Blob store to a
     // project uses OIDC credentials (BLOB_STORE_ID + an auto-rotated
@@ -51,7 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // the problem. The most common real cause either way is a
     // deployment that predates the store being connected, since neither
     // credential type is added to an already-running deployment.
-    console.error("Blob upload failed:", error);
+    console.error("File upload failed:", error);
     return NextResponse.json(
       {
         error:
@@ -67,7 +64,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     .values({
       projectId,
       fileName: file.name,
-      fileUrl: blob.url,
+      fileUrl: stored.key,
       fileSizeBytes: file.size,
       contentType: file.type || null,
       uploadedBy: auth.user.id,

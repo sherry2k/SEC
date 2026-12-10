@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { leaveRequests } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { storagePut } from "@/lib/file-storage";
 
 const ALLOWED_EXTENSIONS = ["pdf", "jpg", "jpeg", "png"];
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB — a scanned certificate, not a drawing set
@@ -43,14 +43,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: "File is larger than the 10MB limit." }, { status: 400 });
   }
 
-  let blob;
+  let stored;
   try {
-    blob = await put(`leave-requests/${id}/${Date.now()}-${file.name}`, file, {
-      access: "private",
-      addRandomSuffix: false,
-    });
+    stored = await storagePut(`leave-requests/${id}/${Date.now()}-${file.name}`, file);
   } catch (error) {
-    console.error("Blob upload failed:", error);
+    console.error("File upload failed:", error);
     return NextResponse.json(
       {
         error:
@@ -63,8 +60,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   await db
     .update(leaveRequests)
-    .set({ attachmentUrl: blob.url, attachmentFileName: file.name, updatedAt: new Date() })
+    .set({ attachmentUrl: stored.key, attachmentFileName: file.name, updatedAt: new Date() })
     .where(eq(leaveRequests.id, id));
 
-  return NextResponse.json({ success: true, url: blob.url, fileName: file.name });
+  return NextResponse.json({ success: true, url: stored.key, fileName: file.name });
 }

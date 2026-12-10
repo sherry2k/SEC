@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { del } from "@vercel/blob";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { projectAttachments } from "@/db/schema";
 import { authorizePermissionApi } from "@/lib/auth";
 import { touchProject, logActivity } from "@/lib/activity";
+import { storageDelete } from "@/lib/file-storage";
 
 export async function DELETE(
   _request: NextRequest,
@@ -25,14 +25,14 @@ export async function DELETE(
     return NextResponse.json({ error: "Attachment not found." }, { status: 404 });
   }
 
-  // Best-effort: remove the underlying Blob object too, but don't let a
-  // storage-side failure block deleting the record — an orphaned blob
+  // Best-effort: remove the underlying stored file too, but don't let a
+  // storage-side failure block deleting the record — an orphaned file
   // costs a negligible amount, whereas a delete that silently does
   // nothing is confusing.
   try {
-    await del(attachment.fileUrl);
+    await storageDelete(attachment.fileUrl);
   } catch (error) {
-    console.error("Failed to delete blob, removing database record anyway:", error);
+    console.error("Failed to delete stored file, removing database record anyway:", error);
   }
 
   await db.delete(projectAttachments).where(eq(projectAttachments.id, attachmentId));
