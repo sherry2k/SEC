@@ -35,6 +35,16 @@ export type AcceptedQuotationBreakdown = {
   totalExclVat: number;
   vatAmount: number;
   total: number;
+  // Optional Additional Services (section "optional") — shown separately
+  // from the lines above and never folded into totalExclVat/total: these
+  // only apply if the client separately instructs them, same as on the
+  // printed quotation's own "Optional Additional Services If Required"
+  // section, so they shouldn't inflate what the project is actually
+  // committed to pay.
+  optionalLines: FeeLine[];
+  optionalTotalExclVat: number;
+  optionalVatAmount: number;
+  optionalTotal: number;
 };
 
 export type LinkedDocument = {
@@ -114,6 +124,12 @@ export async function getAccountProjectFinancials(accountProjectId: string): Pro
     const vatAmount = subTotal * (vatPct / 100);
     const total = subTotal + vatAmount;
 
+    const optional = items.filter((i) => i.section === "optional");
+    const optionalLines: FeeLine[] = optional.map((i) => ({ label: i.description, amount: Number(i.feeExclVat) }));
+    const optionalTotalExclVat = optionalLines.reduce((s, l) => s + l.amount, 0);
+    const optionalVatAmount = optionalTotalExclVat * (vatPct / 100);
+    const optionalTotal = optionalTotalExclVat + optionalVatAmount;
+
     documents.push({
       id: q.id,
       kind: "quotation",
@@ -134,6 +150,10 @@ export async function getAccountProjectFinancials(accountProjectId: string): Pro
         totalExclVat: subTotal,
         vatAmount,
         total,
+        optionalLines,
+        optionalTotalExclVat,
+        optionalVatAmount,
+        optionalTotal,
       });
       totalQuotedExclVat += subTotal;
       totalQuotedVat += vatAmount;

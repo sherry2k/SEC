@@ -194,6 +194,42 @@ export default function AccountProjectDetail({
                       </tr>
                     </tfoot>
                   </table>
+
+                  {q.optionalLines.length > 0 && (
+                    <table className="w-full text-left text-sm">
+                      <tbody>
+                        <tr>
+                          <td colSpan={2} className="border-t border-dashed border-[var(--sec-line)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--sec-muted)]">
+                            Optional Additional Services <span className="font-normal normal-case">(if required)</span>
+                          </td>
+                        </tr>
+                        {q.optionalLines.map((line, i) => (
+                          <tr key={i} className="border-b border-[var(--sec-line)] last:border-0">
+                            <td className="px-4 py-1.5 text-[var(--sec-muted)]">{line.label}</td>
+                            <td className="px-4 py-1.5 text-right">{money(line.amount)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr className="border-t border-[var(--sec-line)]">
+                          <td className="px-4 py-1.5 text-[var(--sec-muted)]">Without VAT</td>
+                          <td className="px-4 py-1.5 text-right text-[var(--sec-muted)]">{money(q.optionalTotalExclVat)}</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-1.5 text-[var(--sec-muted)]">VAT</td>
+                          <td className="px-4 py-1.5 text-right text-[var(--sec-muted)]">{money(q.optionalVatAmount)}</td>
+                        </tr>
+                        <tr className="border-t border-[var(--sec-line)] bg-amber-50 font-bold">
+                          <td className="px-4 py-2">Total Optional Services</td>
+                          <td className="px-4 py-2 text-right">{money(q.optionalTotal)}</td>
+                        </tr>
+                        <tr className="border-t border-[var(--sec-line)] bg-blue-50 font-bold text-[var(--sec-blue-deep)]">
+                          <td className="px-4 py-2">Potential Total Including All Optional Services</td>
+                          <td className="px-4 py-2 text-right">{money(q.total + q.optionalTotal)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  )}
                 </div>
               ))}
             </div>
