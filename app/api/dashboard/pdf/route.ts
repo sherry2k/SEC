@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 
 export const maxDuration = 60;
@@ -8,7 +8,7 @@ export const maxDuration = 60;
 export async function GET(request: NextRequest) {
   await requireRole();
 
-  const baseUrl = request.nextUrl.origin;
+  const baseUrl = getPublicOrigin(request);
   const printUrl = `${baseUrl}/print/dashboard`;
   const cookieHeader = request.headers.get("cookie") ?? "";
 

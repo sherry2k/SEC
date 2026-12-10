@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/lib/auth";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 
 export const maxDuration = 60;
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const monthLabel = new Date(`${monthKey}-01T00:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
   const numMonths = range === "3" || range === "6" || range === "12" ? range : null;
 
-  const baseUrl = request.nextUrl.origin;
+  const baseUrl = getPublicOrigin(request);
   const printUrl = `${baseUrl}/print/office-ledger?month=${monthKey}${numMonths ? `&range=${numMonths}` : ""}`;
   const cookieHeader = request.headers.get("cookie") ?? "";
 

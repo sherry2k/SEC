@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { projects } from "@/db/schema";
 import { authorizePermissionApi } from "@/lib/auth";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 import { toFilenameSafe } from "@/lib/pdf-filename";
 import { getOrAssignSoaNo } from "@/lib/statement-of-account";
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const ref = await getOrAssignSoaNo(id);
   const cookieHeader = request.headers.get("cookie") ?? "";
-  const sourceUrl = new URL(`/print/statement-of-account/${id}`, request.nextUrl.origin).toString();
+  const sourceUrl = new URL(`/print/statement-of-account/${id}`, getPublicOrigin(request)).toString();
 
   const headerTemplate = buildHeaderTemplate({
     dateLabel: "Date",

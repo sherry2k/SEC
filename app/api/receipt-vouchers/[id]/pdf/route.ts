@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { receiptVouchers } from "@/db/schema";
 import { authorizePermissionApi } from "@/lib/auth";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 import { toFilenameSafe } from "@/lib/pdf-filename";
 
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const cookieHeader = request.headers.get("cookie") ?? "";
-  const sourceUrl = new URL(`/print/receipt-vouchers/${id}`, request.nextUrl.origin).toString();
+  const sourceUrl = new URL(`/print/receipt-vouchers/${id}`, getPublicOrigin(request)).toString();
 
   const headerTemplate = buildHeaderTemplate({ dateLabel: "Date", dateValue: voucher.issueDate, refLabel: "Ref. No.", refValue: voucher.voucherNo });
   const footerTemplate = buildFooterTemplate();

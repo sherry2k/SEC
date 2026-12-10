@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/lib/auth";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 
 export const maxDuration = 60;
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
 
   const category = request.nextUrl.searchParams.get("category");
 
-  const baseUrl = request.nextUrl.origin;
+  const baseUrl = getPublicOrigin(request);
   const printUrl = category ? `${baseUrl}/print/projects?category=${encodeURIComponent(category)}` : `${baseUrl}/print/projects`;
   const cookieHeader = request.headers.get("cookie") ?? "";
 

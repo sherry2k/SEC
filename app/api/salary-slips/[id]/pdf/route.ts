@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { salarySlips } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { canViewSalarySlip } from "@/lib/salary-slip-access";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 import { toFilenameSafe } from "@/lib/pdf-filename";
 
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const cookieHeader = request.headers.get("cookie") ?? "";
-  const sourceUrl = new URL(`/print/salary-slips/${id}`, request.nextUrl.origin).toString();
+  const sourceUrl = new URL(`/print/salary-slips/${id}`, getPublicOrigin(request)).toString();
 
   const headerTemplate = buildHeaderTemplate({ dateLabel: "Date", dateValue: slip.issueDate, refLabel: "Ref. No.", refValue: slip.slipNo });
   const footerTemplate = buildFooterTemplate();

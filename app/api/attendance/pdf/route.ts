@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 import { uaeDateKey } from "@/lib/attendance";
 import { weekRangeFor, monthRangeFor } from "@/lib/attendance-report";
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     employeeName = person?.name ?? null;
   }
 
-  const baseUrl = request.nextUrl.origin;
+  const baseUrl = getPublicOrigin(request);
   const printUrl = `${baseUrl}/print/attendance?date=${dateKey}&range=${range}${singleUserId ? `&userId=${singleUserId}` : ""}`;
   const cookieHeader = request.headers.get("cookie") ?? "";
 

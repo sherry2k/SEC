@@ -1,7 +1,25 @@
 import "server-only";
 import puppeteer from "puppeteer-core";
 import chromiumImport from "@sparticuz/chromium";
+import type { NextRequest } from "next/server";
 import { addWatermarkToPdf } from "@/lib/pdf-watermark";
+
+// request.nextUrl.origin reflects the address Next.js's own server received
+// the request on, not the public address a visitor used to reach it. On
+// Vercel these happen to be the same thing because Vercel's edge network
+// rewrites the request before it reaches the function. Self-hosted behind a
+// reverse proxy (Nginx + PM2 here), Next.js's own server only ever sees
+// http://localhost:3000, so request.nextUrl.origin would send Chromium off
+// to fetch a URL nothing is actually serving. Resolve the real public
+// origin from the proxy's forwarded headers instead, falling back to
+// request.nextUrl.origin for local dev (no proxy in front of it there).
+export function getPublicOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!forwardedHost) return request.nextUrl.origin;
+
+  const forwardedProto = request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol.replace(":", "");
+  return `${forwardedProto}://${forwardedHost}`;
+}
 
 // @sparticuz/chromium's export shape has varied across versions and can
 // come through differently depending on how the bundler resolves ESM vs

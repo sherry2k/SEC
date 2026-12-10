@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { salaryRequests } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
-import { generatePdf } from "@/lib/pdf";
+import { generatePdf, getPublicOrigin } from "@/lib/pdf";
 import { buildHeaderTemplate, buildFooterTemplate } from "@/lib/pdf-templates";
 import { toFilenameSafe } from "@/lib/pdf-filename";
 
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const cookieHeader = request.headers.get("cookie") ?? "";
-  const sourceUrl = new URL(`/print/salary-requests/${id}`, request.nextUrl.origin).toString();
+  const sourceUrl = new URL(`/print/salary-requests/${id}`, getPublicOrigin(request)).toString();
 
   const headerTemplate = buildHeaderTemplate({
     dateLabel: "Date",
