@@ -48,6 +48,7 @@ export type PrintableProject = {
 const CATEGORY_NOTE_LABELS: Partial<Record<ProjectCategory, string>> = {
   contractor: "Assigned Contractor",
   archives: "Archive Project No.",
+  ad_ports: "Notes",
 };
 
 function formatDate(iso: string): string {
@@ -142,7 +143,7 @@ export default function ProjectPrintBody({ project }: { project: PrintableProjec
                 <p className="text-sm font-bold">{section.displayLabel}</p>
                 {section.note && noteLabel && (
                   <p className="mt-0.5 text-xs text-[var(--sec-muted)]">
-                    {noteLabel}: <span className="text-[var(--sec-ink)]">{section.note}</span>
+                    {noteLabel}: <span className="whitespace-pre-wrap text-[var(--sec-ink)]">{section.note}</span>
                   </p>
                 )}
               </div>

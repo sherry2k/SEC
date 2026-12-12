@@ -9,9 +9,12 @@ import type { ProjectCategory } from "@/lib/checklist";
 // underlying column (projectCategories.note) is generic, this is just the
 // UI-level decision of where to surface it. Add more categories here later
 // without any schema change.
-const FIELD_CONFIG: Partial<Record<ProjectCategory, { label: string; placeholder: string }>> = {
+// multiline is for categories where the note is free-form details rather
+// than a single short value (a name or a number).
+const FIELD_CONFIG: Partial<Record<ProjectCategory, { label: string; placeholder: string; multiline?: boolean }>> = {
   contractor: { label: "Assigned Contractor", placeholder: "Contractor name" },
   archives: { label: "Archive Project No.", placeholder: "Project number" },
+  ad_ports: { label: "Notes", placeholder: "Category, project details, etc.", multiline: true },
 };
 
 export default function CategoryNoteField({
@@ -53,8 +56,25 @@ export default function CategoryNoteField({
     if (!value) return null;
     return (
       <p className="px-4 pb-2 text-xs text-[var(--sec-muted)]">
-        {config.label}: <span className="text-[var(--sec-ink)]">{value}</span>
+        {config.label}: <span className="whitespace-pre-wrap text-[var(--sec-ink)]">{value}</span>
       </p>
+    );
+  }
+
+  if (config.multiline) {
+    return (
+      <div className="flex items-start gap-2 px-4 pb-2">
+        <label className="mt-1 shrink-0 text-xs text-[var(--sec-muted)]">{config.label}:</label>
+        <textarea
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={save}
+          placeholder={config.placeholder}
+          rows={2}
+          className="w-full rounded-md border border-[var(--sec-line)] bg-white px-2 py-1 text-xs text-[var(--sec-ink)] outline-none focus:border-[var(--sec-blue)]"
+        />
+        {saving && <Loader2 size={12} className="mt-1.5 animate-spin text-[var(--sec-muted)]" />}
+      </div>
     );
   }
 
