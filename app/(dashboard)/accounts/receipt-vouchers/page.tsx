@@ -5,16 +5,18 @@ import { db } from "@/db";
 import { receiptVouchers, receiptVoucherItems, projects } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { calcReceiptVoucherTotals } from "@/lib/receipt-voucher-calc";
-import { PERIOD_OPTIONS, resolvePeriodKey, isInPeriod } from "@/lib/period-filter";
+import { PERIOD_OPTIONS, resolvePeriodKey, isInPeriod, resolveDateRange, isInDateRange, issueDateToIso, dateToUaeIso } from "@/lib/period-filter";
+import DateRangeFilter from "@/components/DateRangeFilter";
 
-export default async function ReceiptVouchersListPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default async function ReceiptVouchersListPage({ searchParams }: { searchParams: Promise<{ period?: string; from?: string; to?: string }> }) {
   await requirePermission("accounts.view");
 
-  const { period } = await searchParams;
+  const { period, from, to } = await searchParams;
   const periodKey = resolvePeriodKey(period);
+  const range = resolveDateRange(from, to);
 
   const allRows = await db.select().from(receiptVouchers).orderBy(desc(receiptVouchers.createdAt));
-  const rows = allRows.filter((v) => isInPeriod(v.createdAt, periodKey));
+  const rows = allRows.filter((v) => (range.active ? isInDateRange(issueDateToIso(v.issueDate), range) : isInPeriod(v.createdAt, periodKey)));
   const allItems = await db.select().from(receiptVoucherItems);
 
   const allProjects = await db.select({ id: projects.id, name: projects.name }).from(projects);
@@ -57,7 +59,7 @@ export default async function ReceiptVouchersListPage({ searchParams }: { search
             key={o.key}
             href={o.key === "all" ? "/accounts/receipt-vouchers" : `/accounts/receipt-vouchers?period=${o.key}`}
             className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              periodKey === o.key
+              !range.active && periodKey === o.key
                 ? "border-[var(--sec-blue)] bg-blue-50 text-[var(--sec-blue)]"
                 : "border-[var(--sec-line)] text-[var(--sec-muted)] hover:border-[var(--sec-blue)] hover:text-[var(--sec-blue)]"
             }`}
@@ -67,9 +69,13 @@ export default async function ReceiptVouchersListPage({ searchParams }: { search
         ))}
       </div>
 
+      <div className="mt-3">
+        <DateRangeFilter basePath="/accounts/receipt-vouchers" range={range} />
+      </div>
+
       {rows.length === 0 ? (
         <div className="mt-8 rounded-lg border border-dashed border-[var(--sec-line)] bg-white py-16 text-center">
-          <p className="text-sm text-[var(--sec-muted)]">{periodKey === "all" ? "No receipt vouchers yet." : "No receipt vouchers for this period."}</p>
+          <p className="text-sm text-[var(--sec-muted)]">{periodKey === "all" && !range.active ? "No receipt vouchers yet." : `No receipt vouchers for this ${range.active ? "date range" : "period"}.`}</p>
           <Link href="/accounts/receipt-vouchers/new" className="mt-3 inline-block text-sm font-medium text-[var(--sec-blue)] hover:underline">
             Create the first one
           </Link>
