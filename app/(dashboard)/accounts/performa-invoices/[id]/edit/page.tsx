@@ -26,6 +26,7 @@ export default async function EditPerformaInvoicePage({ params }: { params: Prom
     // value from before this change isn't silently dropped on save.
     projectId: invoice.projectId ?? "",
     accountProjectId: invoice.accountProjectId ?? "",
+    documentNo: invoice.invoiceNo,
     issueDate: invoice.issueDate,
     customerName: invoice.customerName ?? "",
     project: invoice.project ?? "",

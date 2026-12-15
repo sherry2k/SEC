@@ -20,6 +20,8 @@ export function emptyTaxItem(): TaxInvoiceItemDraft {
 
 export type TaxInvoiceFormValues = {
   issueDate: string;
+  // Edit mode only: the document's reference number, editable (unique per type).
+  documentNo?: string;
   clientName: string;
   project: string;
   clientAddress: string;

@@ -7,6 +7,7 @@ import type { QuotationFormValues } from "@/lib/quotation-defaults";
 import { QUOTATION_CATEGORY_LABELS, type QuotationCategory } from "@/lib/quotation-category-constants";
 import QuotationFeeItemsEditor from "@/components/QuotationFeeItemsEditor";
 import StampToggle from "@/components/StampToggle";
+import DocumentNoField from "@/components/DocumentNoField";
 
 export default function QuotationCategoryForm({
   mode,
@@ -103,6 +104,15 @@ export default function QuotationCategoryForm({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {mode === "edit" && (
+          <>
+            <DocumentNoField value={values.documentNo ?? ""} onChange={(v) => set("documentNo", v)} />
+            <div>
+              <label className={labelClass}>Date</label>
+              <input value={values.issueDate ?? ""} onChange={(e) => set("issueDate", e.target.value)} placeholder="DD/MM/YYYY" required className={inputClass} />
+            </div>
+          </>
+        )}
         <div>
           <label className={labelClass}>Attention</label>
           <input value={values.attention} onChange={(e) => set("attention", e.target.value)} placeholder="e.g. Mr. Hassan" className={inputClass} />

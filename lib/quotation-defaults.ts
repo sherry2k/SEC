@@ -40,6 +40,9 @@ function emptyFeeItem(): FeeItemDraft {
 }
 
 export type QuotationFormValues = {
+  // Edit mode only: reference number and date (DD/MM/YYYY) are editable.
+  documentNo?: string;
+  issueDate?: string;
   title: string;
   subtitle: string;
   attention: string;

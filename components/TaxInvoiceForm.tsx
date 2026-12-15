@@ -7,6 +7,7 @@ import { calcTaxInvoiceTotals } from "@/lib/tax-invoice-calc";
 import { calcItemTotals } from "@/lib/quotation-calc";
 import { emptyTaxItem, type TaxInvoiceFormValues, type TaxInvoiceItemDraft } from "@/lib/tax-invoice-defaults";
 import StampToggle from "@/components/StampToggle";
+import DocumentNoField from "@/components/DocumentNoField";
 
 export default function TaxInvoiceForm({
   mode,
@@ -86,6 +87,7 @@ export default function TaxInvoiceForm({
       {error && <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {mode === "edit" && <DocumentNoField value={values.documentNo ?? ""} onChange={(v) => set("documentNo", v)} />}
         <div>
           <label className={labelClass}>Date</label>
           <input value={values.issueDate} onChange={(e) => set("issueDate", e.target.value)} placeholder="DD/MM/YYYY" className={inputClass} />

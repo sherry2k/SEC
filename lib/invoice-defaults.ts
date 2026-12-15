@@ -20,6 +20,8 @@ export function emptyInvoiceItem(): InvoiceItemDraft {
 
 export type InvoiceFormValues = {
   issueDate: string;
+  // Edit mode only: the document's reference number, editable (unique per type).
+  documentNo?: string;
   customerName: string;
   project: string;
   customerAddress: string;

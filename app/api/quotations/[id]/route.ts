@@ -1,3 +1,4 @@
+import { MAX_DOCUMENT_NO_LENGTH, dmyFromDate, dateFromDmy } from "@/lib/document-ref";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -15,7 +16,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const { id } = await params;
   const [existing] = await db
-    .select({ id: quotations.id, quotationNo: quotations.quotationNo })
+    .select({ id: quotations.id, quotationNo: quotations.quotationNo, createdAt: quotations.createdAt })
     .from(quotations)
     .where(eq(quotations.id, id))
     .limit(1);
@@ -24,6 +25,32 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const body = await request.json().catch(() => null);
+
+  // Reference number edit: must stay unique among quotations.
+  const newNo = str(body?.documentNo);
+  if (newNo.length > MAX_DOCUMENT_NO_LENGTH) {
+    return NextResponse.json({ error: "Reference no. is too long." }, { status: 400 });
+  }
+  if (newNo && newNo !== existing.quotationNo) {
+    const [clash] = await db.select({ id: quotations.id }).from(quotations).where(eq(quotations.quotationNo, newNo)).limit(1);
+    if (clash) {
+      return NextResponse.json({ error: `Reference no. ${newNo} is already used by another quotation.` }, { status: 400 });
+    }
+  }
+
+  // Date edit: a quotation has no separate issue-date column — the date
+  // shown on it is its created date — so editing the date moves createdAt
+  // (kept at midday UAE time so the calendar day can't shift).
+  const dateText = str(body?.issueDate);
+  let newCreatedAt: Date | undefined;
+  if (dateText && dateText !== dmyFromDate(existing.createdAt)) {
+    const parsed = dateFromDmy(dateText);
+    if (!parsed) {
+      return NextResponse.json({ error: "Date must be a real date in DD/MM/YYYY format." }, { status: 400 });
+    }
+    newCreatedAt = parsed;
+  }
+
   const clientName = str(body?.clientName);
   const category = str(body?.category);
   const items: unknown[] = Array.isArray(body?.items) ? body.items : [];
@@ -104,6 +131,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   await db
     .update(quotations)
     .set({
+      quotationNo: newNo || undefined,
+      createdAt: newCreatedAt,
       title: str(body?.title) || "Technical and Commercial Proposal",
       subtitle: str(body?.subtitle) || null,
       attention: str(body?.attention) || null,

@@ -32,6 +32,7 @@ export default async function EditReceiptVoucherPage({ params }: { params: Promi
     accountProjectId: voucher.accountProjectId ?? "",
     linkedDocumentType: (voucher.linkedDocumentType as "" | "tax_invoice" | "invoice") ?? "",
     linkedDocumentId: voucher.linkedDocumentId ?? "",
+    documentNo: voucher.voucherNo,
     issueDate: voucher.issueDate,
     toName: voucher.toName ?? "",
     project: voucher.project ?? "",

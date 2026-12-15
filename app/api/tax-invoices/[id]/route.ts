@@ -1,3 +1,4 @@
+import { MAX_DOCUMENT_NO_LENGTH } from "@/lib/document-ref";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -24,6 +25,18 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const body = await request.json().catch(() => null);
+
+  // Reference number edit: must stay unique within this document type.
+  const newNo = str(body?.documentNo);
+  if (newNo.length > MAX_DOCUMENT_NO_LENGTH) {
+    return NextResponse.json({ error: "Reference no. is too long." }, { status: 400 });
+  }
+  if (newNo && newNo !== existing.invoiceNo) {
+    const [clash] = await db.select({ id: taxInvoices.id }).from(taxInvoices).where(eq(taxInvoices.invoiceNo, newNo)).limit(1);
+    if (clash) {
+      return NextResponse.json({ error: `Reference no. ${newNo} is already used by another tax invoice.` }, { status: 400 });
+    }
+  }
   const clientName = str(body?.clientName);
   const items: unknown[] = Array.isArray(body?.items) ? body.items : [];
 
@@ -56,6 +69,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   await db
     .update(taxInvoices)
     .set({
+      invoiceNo: newNo || undefined,
       issueDate: str(body?.issueDate) || existing.issueDate,
       clientName,
       projectId: str(body?.projectId) || null,

@@ -12,6 +12,7 @@ import {
 } from "@/lib/receipt-voucher-defaults";
 import type { InvoiceLinkOption } from "@/lib/invoice-link-options";
 import StampToggle from "@/components/StampToggle";
+import DocumentNoField from "@/components/DocumentNoField";
 
 export default function ReceiptVoucherForm({
   mode,
@@ -96,6 +97,7 @@ export default function ReceiptVoucherForm({
       {error && <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {mode === "edit" && <DocumentNoField value={values.documentNo ?? ""} onChange={(v) => set("documentNo", v)} />}
         <div>
           <label className={labelClass}>Date</label>
           <input value={values.issueDate} onChange={(e) => set("issueDate", e.target.value)} placeholder="DD/MM/YYYY" className={inputClass} />

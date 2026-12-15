@@ -33,6 +33,7 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
 
   const initial: InvoiceFormValues = {
     accountProjectId: invoice.accountProjectId ?? "",
+    documentNo: invoice.invoiceNo,
     issueDate: invoice.issueDate,
     customerName: invoice.customerName ?? "",
     project: invoice.project ?? "",

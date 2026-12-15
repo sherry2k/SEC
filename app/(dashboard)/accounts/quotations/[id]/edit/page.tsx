@@ -1,3 +1,4 @@
+import { dmyFromDate } from "@/lib/document-ref";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -43,6 +44,8 @@ export default async function EditQuotationPage({ params }: { params: Promise<{ 
 
   const initial: QuotationFormValues = {
     accountProjectId: quotation.accountProjectId ?? "",
+    documentNo: quotation.quotationNo,
+    issueDate: dmyFromDate(quotation.createdAt),
     title: quotation.title,
     subtitle: quotation.subtitle ?? "",
     attention: quotation.attention ?? "",

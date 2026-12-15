@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { emptyItem, type PerformaInvoiceFormValues } from "@/lib/performa-invoice-defaults";
 import StampToggle from "@/components/StampToggle";
+import DocumentNoField from "@/components/DocumentNoField";
 
 export default function PerformaInvoiceForm({
   mode,
@@ -77,6 +78,7 @@ export default function PerformaInvoiceForm({
       {error && <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {mode === "edit" && <DocumentNoField value={values.documentNo ?? ""} onChange={(v) => set("documentNo", v)} />}
         <div>
           <label className={labelClass}>Customer Name *</label>
           <input value={values.customerName} onChange={(e) => set("customerName", e.target.value)} required className={inputClass} />
@@ -91,7 +93,7 @@ export default function PerformaInvoiceForm({
         </div>
         <div>
           <label className={labelClass}>Issue date</label>
-          <input value={values.issueDate} onChange={(e) => set("issueDate", e.target.value)} className={inputClass} />
+          <input value={values.issueDate} onChange={(e) => set("issueDate", e.target.value)} placeholder="DD/MM/YYYY" className={inputClass} />
         </div>
         <div>
           <label className={labelClass}>VAT rate %</label>

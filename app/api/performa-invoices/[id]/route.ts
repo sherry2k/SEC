@@ -1,3 +1,4 @@
+import { MAX_DOCUMENT_NO_LENGTH } from "@/lib/document-ref";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -14,7 +15,29 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (!auth.ok) return auth.response;
 
   const { id } = await params;
+  const [current] = await db
+    .select({ id: performaInvoices.id, invoiceNo: performaInvoices.invoiceNo })
+    .from(performaInvoices)
+    .where(eq(performaInvoices.id, id))
+    .limit(1);
+  if (!current) {
+    return NextResponse.json({ error: "Performa invoice not found." }, { status: 404 });
+  }
+
   const body = await request.json().catch(() => null);
+
+  // Reference number edit: must stay unique within this document type.
+  const newNo = str(body?.documentNo);
+  if (newNo.length > MAX_DOCUMENT_NO_LENGTH) {
+    return NextResponse.json({ error: "Reference no. is too long." }, { status: 400 });
+  }
+  if (newNo && newNo !== current.invoiceNo) {
+    const [clash] = await db.select({ id: performaInvoices.id }).from(performaInvoices).where(eq(performaInvoices.invoiceNo, newNo)).limit(1);
+    if (clash) {
+      return NextResponse.json({ error: `Reference no. ${newNo} is already used by another performa invoice.` }, { status: 400 });
+    }
+  }
+
   const customerName = str(body?.customerName);
   const items: unknown[] = Array.isArray(body?.items) ? body.items : [];
 
@@ -41,6 +64,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   await db
     .update(performaInvoices)
     .set({
+      invoiceNo: newNo || undefined,
       issueDate: str(body?.issueDate) || undefined,
       customerName,
       project: str(body?.project) || null,

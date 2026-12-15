@@ -16,6 +16,8 @@ export function emptyReceiptItem(): ReceiptVoucherItemDraft {
 
 export type ReceiptVoucherFormValues = {
   issueDate: string;
+  // Edit mode only: the document's reference number, editable (unique per type).
+  documentNo?: string;
   toName: string;
   project: string;
   location: string;

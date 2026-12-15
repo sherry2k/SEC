@@ -34,6 +34,7 @@ export default async function EditTaxInvoicePage({ params }: { params: Promise<{
   const initial: TaxInvoiceFormValues = {
     projectId: invoice.projectId ?? "",
     accountProjectId: invoice.accountProjectId ?? "",
+    documentNo: invoice.invoiceNo,
     issueDate: invoice.issueDate,
     clientName: invoice.clientName ?? "",
     project: invoice.project ?? "",
